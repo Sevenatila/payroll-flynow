@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlyNow Payroll • Sistema de Gestão Financeira</title>
+
+    <!-- Supabase -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+    <!-- SheetJS (XLSX export) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Dark Theme Styles -->
+    <link rel="stylesheet" href="dark-theme.css?v=2.5">
+    <link rel="stylesheet" href="table-redesign.css?v=2.5">
+    <link rel="stylesheet" href="modal-dark.css">
+    <link rel="stylesheet" href="animations.css?v=1.2">
+    <link rel="stylesheet" href="sidebar.css?v=1.0">
+    <link rel="stylesheet" href="views.css?v=1.4">
+    <link rel="stylesheet" href="auth.css?v=1.2">
+
+    <!-- Meta tags para mobile -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#667eea">
+</head>
+<body>
+    <!-- Login Overlay -->
+    <div class="login-overlay" id="loginOverlay" style="display: none;">
+        <div class="login-card">
+            <div class="login-logo">
+                <span class="login-logo-icon">⚡</span>
+                <span class="login-logo-text">FlyNow Payroll</span>
+            </div>
+            <p class="login-subtitle">Entre com suas credenciais</p>
+
+            <form class="login-form" onsubmit="signIn(event)">
+                <div class="login-field">
+                    <label for="loginEmail">E-mail</label>
+                    <input type="email" id="loginEmail" required autocomplete="username" placeholder="seu@email.com">
+                </div>
+                <div class="login-field">
+                    <label for="loginPassword">Senha</label>
+                    <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••">
+                </div>
+
+                <div class="login-error" id="loginError" style="display: none;"></div>
+
+                <button type="submit" id="loginButton" class="login-button">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="dashboard" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="mainSidebar">
+            <div class="sidebar-logo">
+                <span class="sidebar-logo-icon">⚡</span>
+                <span class="sidebar-logo-text">FlyNow</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a class="sidebar-item active" data-view="dashboard" onclick="switchView('dashboard')">
+                    <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 1.5a.5.5 0 0 0-.5.5v5.793L4.146 4.44a.5.5 0 1 0-.707.707l4.207 4.207a.5.5 0 0 0 .708 0l4.207-4.207a.5.5 0 0 0-.707-.707L8.5 7.793V2a.5.5 0 0 0-.5-.5z"/>
+                        <path d="M4 10a.5.5 0 0 0-.5.5V14a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-3.5a.5.5 0 0 0-1 0V14H4.5v-3.5A.5.5 0 0 0 4 10z"/>
+                    </svg>
+                    Dashboard
+                </a>
+
+                <a class="sidebar-item" data-view="colaboradores" onclick="switchView('colaboradores')">
+                    <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1h8zm-7.978-1A.261.261 0 0 1 7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002a.274.274 0 0 1-.014.002H7.022zM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM6.936 9.28a5.88 5.88 0 0 0-1.23-.247A7.35 7.35 0 0 0 5 9c-4 0-5 3-5 4 0 .667.333 1 1 1h4.216A2.238 2.238 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816zM4.92 10A5.493 5.493 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275zM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0zm3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+                    </svg>
+                    Colaboradores
+                </a>
+
+                <a class="sidebar-item" data-view="regras" onclick="switchView('regras')">
+                    <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M5 4a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H5zm-.5 2.5A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zM5 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H5zm0 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1H5z"/>
+                        <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1z"/>
+                    </svg>
+                    Regras
+                </a>
+
+                <a class="sidebar-item" data-view="historico" onclick="switchView('historico')">
+                    <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022l-.074.997zm2.004.45a7.003 7.003 0 0 0-.985-.299l.219-.976c.383.086.76.2 1.126.342l-.36.933zm1.37.71a7.01 7.01 0 0 0-.439-.27l.493-.87a8.025 8.025 0 0 1 .979.654l-.615.789a6.996 6.996 0 0 0-.418-.302zm1.834 1.79a6.99 6.99 0 0 0-.653-.796l.724-.69c.27.285.52.59.747.91l-.818.576zm.744 1.352a7.08 7.08 0 0 0-.214-.468l.893-.45a7.976 7.976 0 0 1 .45 1.088l-.95.313a7.023 7.023 0 0 0-.179-.483zm.53 2.507a6.991 6.991 0 0 0-.1-1.025l.985-.17c.067.386.106.778.116 1.17l-1 .025zm-.131 1.538c.033-.17.06-.339.081-.51l.993.123a7.957 7.957 0 0 1-.23 1.155l-.964-.267c.046-.165.086-.332.12-.501zm-.952 2.379c.184-.29.346-.594.486-.908l.914.405c-.16.36-.345.706-.555 1.038l-.845-.535zm-.964 1.205c.122-.122.239-.248.35-.378l.758.653a8.073 8.073 0 0 1-.401.432l-.707-.707z"/>
+                        <path d="M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0v1z"/>
+                        <path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5z"/>
+                    </svg>
+                    Histórico
+                </a>
+
+                <a class="sidebar-item" data-view="exportar" onclick="switchView('exportar')">
+                    <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                        <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                    </svg>
+                    Exportar
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a class="sidebar-item" data-view="configuracoes" onclick="switchView('configuracoes')">
+                    <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492zM5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0z"/>
+                        <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52l-.094-.319zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115l.094-.319z"/>
+                    </svg>
+                    Configurações
+                </a>
+
+                <a class="sidebar-item" data-view="admin" onclick="switchView('admin')">
+                    <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M5.338 1.59a61.44 61.44 0 0 0-2.837.856.481.481 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.725 10.725 0 0 0 2.287 2.233c.346.244.652.42.893.533.12.057.218.095.293.118a.55.55 0 0 0 .101.025.615.615 0 0 0 .1-.025c.076-.023.174-.061.294-.118.24-.113.547-.29.893-.533a10.726 10.726 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.775 11.775 0 0 1-2.517 2.453 7.159 7.159 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7.158 7.158 0 0 1-1.048-.625 11.777 11.777 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 62.456 62.456 0 0 1 5.072.56z"/>
+                    </svg>
+                    Admin
+                </a>
+            </div>
+        </aside>
+
+        <!-- Mobile Toggle -->
+        <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+            <svg width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                <path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"/>
+            </svg>
+        </button>
+
+        <!-- Overlay for mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>⚡ FlyNow Payroll</h1>
+                    <div class="header-subtitle">Sistema Inteligente de Gestão Financeira</div>
+                </div>
+                <div class="header-controls">
+                    <div class="month-selector">
+                        <label>Período</label>
+                        <select id="monthSelect" onchange="changeMonth()">
+                            <!-- Opções geradas via JS -->
+                        </select>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-add" onclick="openAddModal()">
+                            <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                            </svg>
+                            Adicionar colaborador
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEWS CONTAINER -->
+        <div class="views-container">
+            <!-- View: Dashboard -->
+            <div class="view active" id="view-dashboard">
+                <div class="main-container">
+            <!-- Alert Banner -->
+            <div class="alert-banner" id="alertBanner" style="display: none;">
+                <h3>⚠️ Atenção Necessária</h3>
+                <p>Verificações pendentes do sistema</p>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="summary-cards">
+                <div class="card accent">
+                    <div class="card-label">Total a Pagar</div>
+                    <div class="card-value" id="grandTotal">R$ 0</div>
+                    <div class="card-subtitle" id="totalPercentage">0% do faturamento</div>
+                </div>
+
+                <div class="card success">
+                    <div class="card-label">Já Pago</div>
+                    <div class="card-value" id="totalPaid">R$ 0</div>
+                    <div class="card-subtitle" id="paidCount">0 colaboradores</div>
+                </div>
+
+                <div class="card warn">
+                    <div class="card-label">Pendente</div>
+                    <div class="card-value" id="totalPending">R$ 0</div>
+                    <div class="card-subtitle" id="pendingCount">0 colaboradores</div>
+                </div>
+
+                <div class="card info">
+                    <div class="card-label">Custo / Colaborador</div>
+                    <div class="card-value" id="avgCost">R$ 0</div>
+                    <div class="card-subtitle" id="totalEmployees">0 colaboradores ativos</div>
+                </div>
+
+                <div class="card info">
+                    <div class="card-label">Fixo vs Variável</div>
+                    <div class="card-value" id="fixedVsVariable">0% / 0%</div>
+                    <div class="card-subtitle">Proporção da folha</div>
+                </div>
+
+                <div class="card info">
+                    <div class="card-label">Total Comissões</div>
+                    <div class="card-value" id="totalCommissions">R$ 0</div>
+                    <div class="card-subtitle">Apenas variáveis</div>
+                </div>
+
+                <div class="card info">
+                    <div class="card-label">Novos no Mês</div>
+                    <div class="card-value" id="newEmployees">0</div>
+                    <div class="card-subtitle">Contratações recentes</div>
+                </div>
+            </div>
+
+            <!-- Progresso do Mês -->
+            <div class="dash-section">
+                <div class="dash-section-title">Progresso de Pagamentos</div>
+                <div class="payment-progress-card">
+                    <div class="progress-header">
+                        <span id="progressLabel">0 de 0 colaboradores pagos</span>
+                        <span class="progress-pct" id="progressPct">0%</span>
+                    </div>
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" id="progressBarFill" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid de alertas e área -->
+            <div class="dash-grid">
+                <div class="dash-panel">
+                    <div class="dash-panel-title">
+                        <span class="dash-panel-dot warn"></span>
+                        Próximos Pagamentos
+                        <span class="dash-panel-badge" id="proximosBadge">0</span>
+                    </div>
+                    <div class="dash-panel-body" id="proximosList">
+                        <div class="dash-empty">Nenhum pagamento nos próximos 7 dias</div>
+                    </div>
+                </div>
+
+                <div class="dash-panel">
+                    <div class="dash-panel-title">
+                        <span class="dash-panel-dot danger"></span>
+                        Em Atraso
+                        <span class="dash-panel-badge danger" id="atrasadosBadge">0</span>
+                    </div>
+                    <div class="dash-panel-body" id="atrasadosList">
+                        <div class="dash-empty">Nenhum pagamento em atraso</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumo por Área -->
+            <div class="dash-section">
+                <div class="dash-section-title">Resumo por Área</div>
+                <div class="area-breakdown" id="areaBreakdown">
+                    <div class="dash-empty">Carregando...</div>
+                </div>
+            </div>
+
+            <!-- Evolução Mensal -->
+            <div class="dash-section">
+                <div class="dash-section-title">Evolução dos Últimos 6 Meses</div>
+                <div class="chart-card">
+                    <canvas id="evolutionChart" height="90"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+            <!-- View: Colaboradores -->
+            <div class="view" id="view-colaboradores">
+                <div class="main-container">
+                    <div class="view-header">
+                        <div class="view-title-group">
+                            <h1 class="view-title">Colaboradores</h1>
+                            <p class="view-subtitle">Gerencie sua equipe</p>
+                        </div>
+                    </div>
+
+                    <div class="view-toolbar">
+                        <div class="search-box">
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="search-icon">
+                                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+                            </svg>
+                            <input type="text"
+                                   id="employeeSearchInput"
+                                   class="search-input"
+                                   placeholder="Buscar por nome ou cargo...">
+                        </div>
+                        <button class="btn btn-primary" onclick="openAddModal()">
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                            </svg>
+                            Adicionar Colaborador
+                        </button>
+                    </div>
+
+                    <div class="content-section">
+                        <div class="section-header">
+                            <div class="filters">
+                                <button class="filter-btn active" onclick="filterByArea('all')">Todos</button>
+                                <button class="filter-btn" onclick="filterByArea('copy')">Copy</button>
+                                <button class="filter-btn" onclick="filterByArea('tráfego')">Tráfego</button>
+                                <button class="filter-btn" onclick="filterByArea('gestão')">Gestão</button>
+                                <button class="filter-btn" onclick="filterByArea('edição')">Edição</button>
+                                <button class="filter-btn" onclick="filterByArea('cs')">CS</button>
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="employees-table">
+                                <thead>
+                                    <tr>
+                                        <th>Colaborador</th>
+                                        <th>Data Início</th>
+                                        <th>Dias/Mês</th>
+                                        <th>Comissão</th>
+                                        <th>Fixo</th>
+                                        <th>Bônus</th>
+                                        <th>Total</th>
+                                        <th>PIX</th>
+                                        <th>Pagamento</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="employees-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Regras -->
+            <div class="view" id="view-regras">
+                <div class="main-container">
+                    <div class="view-header">
+                        <div class="view-title-group">
+                            <h1 class="view-title">Regras de Comissão</h1>
+                            <p class="view-subtitle">Configure as fórmulas de cálculo de comissão por área</p>
+                        </div>
+                    </div>
+
+                    <div class="view-toolbar">
+                        <button class="btn btn-primary" onclick="addNewRule()">
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                            </svg>
+                            Nova Regra
+                        </button>
+                    </div>
+
+                    <div class="rules-grid" id="rulesGrid">
+                        <!-- Cards renderizados via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Histórico -->
+            <div class="view" id="view-historico">
+                <div class="main-container">
+                    <div class="view-header">
+                        <div class="view-title-group">
+                            <h1 class="view-title">Histórico de Fechamentos</h1>
+                            <p class="view-subtitle">Acompanhe os fechamentos mensais da folha</p>
+                        </div>
+                    </div>
+
+                    <div class="history-controls">
+                        <div class="year-selector">
+                            <button class="btn btn-outline" onclick="changeHistoryYear(-1)">← Ano anterior</button>
+                            <strong id="historyYearLabel" style="font-family: var(--font-heading); font-size: 1.25rem; color: var(--text-primary);">2026</strong>
+                            <button class="btn btn-outline" onclick="changeHistoryYear(1)">Ano seguinte →</button>
+                        </div>
+                        <button class="btn btn-secondary" onclick="reloadHistory()">🔄 Recarregar</button>
+                    </div>
+
+                    <div class="history-list" id="historyList">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">⏳</div>
+                            <div class="empty-state-text">Carregando histórico...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Exportar -->
+            <div class="view" id="view-exportar">
+                <div class="main-container">
+                    <div class="view-header">
+                        <div class="view-title-group">
+                            <h1 class="view-title">Exportar Dados</h1>
+                            <p class="view-subtitle">Gere planilhas XLSX com os dados da folha de pagamento</p>
+                        </div>
+                    </div>
+
+                    <div class="export-form">
+                        <div class="export-section">
+                            <div class="export-section-title">📅 Selecionar Período</div>
+                            <select id="exportMonthSelect" class="export-select">
+                                <!-- Opções preenchidas via JS -->
+                            </select>
+                        </div>
+
+                        <div class="export-section">
+                            <div class="export-section-title">🎯 O que exportar</div>
+                            <div class="export-checkboxes">
+                                <label class="export-checkbox-item">
+                                    <input type="checkbox" id="exportFilter" value="all" checked>
+                                    <span>Todos os colaboradores</span>
+                                </label>
+                                <label class="export-checkbox-item">
+                                    <input type="checkbox" id="exportFilterPaid" value="paid">
+                                    <span>Apenas pagos</span>
+                                </label>
+                                <label class="export-checkbox-item">
+                                    <input type="checkbox" id="exportFilterPending" value="pending">
+                                    <span>Apenas pendentes</span>
+                                </label>
+                                <label class="export-checkbox-item">
+                                    <input type="checkbox" id="exportIncludeCommission" checked>
+                                    <span>Incluir detalhes de comissão</span>
+                                </label>
+                                <label class="export-checkbox-item">
+                                    <input type="checkbox" id="exportIncludePix" checked>
+                                    <span>Incluir dados de PIX</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="export-section">
+                            <div class="export-section-title">📊 Formato</div>
+                            <span class="export-format-badge">📊 XLSX</span>
+                        </div>
+
+                        <button class="btn btn-primary export-submit" onclick="exportSelectedMonth()">
+                            <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 8px;">
+                                <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                                <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                            </svg>
+                            Exportar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Configurações -->
+            <div class="view" id="view-configuracoes">
+                <div class="main-container">
+                    <div class="view-header">
+                        <div class="view-title-group">
+                            <h1 class="view-title">Configurações</h1>
+                            <p class="view-subtitle">Conta, preferências e dados do sistema</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h2 class="settings-section-title">👤 Conta</h2>
+                        <div class="account-card">
+                            <div class="account-avatar" id="accountAvatar">?</div>
+                            <div class="account-info">
+                                <div class="account-name" id="accountName">—</div>
+                                <div class="account-email" id="accountEmail">—</div>
+                                <div class="account-level total" id="accountLevel">—</div>
+                            </div>
+                            <div class="account-actions">
+                                <button class="btn btn-outline" onclick="changePassword()">🔒 Alterar Senha</button>
+                                <button class="btn btn-danger" onclick="signOut()">🚪 Sair</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h2 class="settings-section-title">🎨 Preferências do Sistema</h2>
+                        <div class="settings-grid">
+                            <div class="settings-row">
+                                <label class="settings-label">Moeda Padrão</label>
+                                <select class="settings-input" disabled>
+                                    <option>R$ BRL</option>
+                                </select>
+                            </div>
+                            <div class="settings-row">
+                                <label class="settings-label">Fuso Horário</label>
+                                <select class="settings-input" disabled>
+                                    <option>UTC-3 (Brasília)</option>
+                                </select>
+                            </div>
+                            <div class="settings-row">
+                                <label class="settings-label">Alertas de PIX faltante</label>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="prefAlertPix" checked>
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h2 class="settings-section-title">💾 Dados</h2>
+                        <div class="settings-grid">
+                            <div class="settings-row">
+                                <span class="settings-label">Status da conexão</span>
+                                <span class="settings-status connected">✅ Conectado ao banco</span>
+                            </div>
+                            <div class="settings-row">
+                                <span class="settings-label">Sincronização manual</span>
+                                <button class="btn btn-secondary" onclick="manualSync()">🔄 Sincronizar agora</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Admin -->
+            <div class="view" id="view-admin">
+                <div class="main-container">
+                    <div class="view-header">
+                        <div class="view-title-group">
+                            <h1 class="view-title">Administração</h1>
+                            <p class="view-subtitle">Gerencie usuários e níveis de acesso</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-warning">
+                        ⚠️ Área restrita. Apenas administradores.
+                    </div>
+
+                    <div class="settings-section">
+                        <h2 class="settings-section-title">👥 Usuários com Acesso</h2>
+                        <div class="admin-table-container">
+                            <table class="admin-users-table" id="adminUsersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Nome</th>
+                                        <th>E-mail</th>
+                                        <th>Nível</th>
+                                        <th>Vinculado a</th>
+                                        <th>Criado em</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminUsersBody">
+                                    <tr><td colspan="6" style="text-align: center; padding: 24px; color: var(--text-muted);">Carregando...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h2 class="settings-section-title">➕ Adicionar Novo Acesso</h2>
+                        <form class="admin-form" onsubmit="createUserAccess(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="newUserName">Nome Completo</label>
+                                    <input type="text" id="newUserName" class="form-input" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="newUserEmail">E-mail</label>
+                                    <input type="email" id="newUserEmail" class="form-input" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="newUserPassword">Senha Inicial</label>
+                                    <input type="password" id="newUserPassword" class="form-input" required minlength="6" placeholder="Mínimo 6 caracteres">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="newUserEmployee">Colaborador Vinculado</label>
+                                    <select id="newUserEmployee" class="form-select">
+                                        <option value="">Nenhum (acesso geral)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Nível de Acesso</label>
+                                <div class="radio-group">
+                                    <label class="radio-option">
+                                        <input type="radio" name="newUserLevel" value="total" checked>
+                                        <span>🔵 Visão Total</span>
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="newUserLevel" value="restrito">
+                                        <span>🟠 Visão Restrita</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Criar Acesso</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- /views-container -->
+    </div> <!-- /main-wrapper -->
+</div> <!-- /dashboard -->
+
+    <!-- Employee Modal -->
+    <div id="employeeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle" class="modal-title">Adicionar Colaborador</h2>
+                <button class="modal-close" onclick="closeModal()" type="button">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="employeeForm" onsubmit="event.preventDefault(); saveEmployee();">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="empName">Nome Completo</label>
+                        <input type="text" class="form-input" id="empName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="empArea">Área</label>
+                        <select class="form-select" id="empArea" required>
+                            <option value="">Selecione...</option>
+                            <option value="copy">Copy</option>
+                            <option value="tráfego">Tráfego</option>
+                            <option value="gestão">Gestão</option>
+                            <option value="edição">Edição</option>
+                            <option value="cs">CS</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="empRole">Cargo</label>
+                        <input type="text" class="form-input" id="empRole">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="empType">Tipo de Colaborador</label>
+                        <select class="form-select" id="empType" onchange="toggleTestFields()" required>
+                            <option value="fixo">🔗 FIXO</option>
+                            <option value="teste">🧪 TESTE</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="empStartDate">Data de Início</label>
+                        <input type="date" class="form-input" id="empStartDate" required>
+                    </div>
+                    <div class="form-group" id="testEndDateGroup" style="display: none;">
+                        <label class="form-label" for="empTestEndDate">Data Fim do Teste</label>
+                        <input type="date" class="form-input" id="empTestEndDate">
+                    </div>
+                </div>
+
+                <div class="form-group" id="testValueGroup" style="display: none;">
+                    <label class="form-label" for="empTestValue">Valor Acordado do Teste</label>
+                    <input type="number" class="form-input" id="empTestValue" step="0.01" placeholder="Ex: 2500.00">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="empCommissionRule">Regra de Comissão</label>
+                    <select class="form-select" id="empCommissionRule" onchange="calculateCommission()">
+                        <option value="">Nenhuma</option>
+                        <option value="copy_vsl">Copy VSL</option>
+                        <option value="traffic_fb">Tráfego Facebook</option>
+                        <option value="custom">Personalizada</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="empRevenueBase">Base Faturamento</label>
+                        <input type="number" class="form-input" id="empRevenueBase" step="0.01" value="0" onchange="calculateCommission()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="empInvestmentBase">Base Investimento</label>
+                        <input type="number" class="form-input" id="empInvestmentBase" step="0.01" value="0" onchange="calculateCommission()">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="empCostsPercent">% Custos</label>
+                        <input type="number" class="form-input" id="empCostsPercent" step="0.01" value="0" min="0" max="100" onchange="calculateCommission()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="empCommissionPercent">% Comissão</label>
+                        <input type="number" class="form-input" id="empCommissionPercent" step="0.01" value="0" min="0" max="100" onchange="calculateCommission()">
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-box-title">💡 Comissão Calculada</div>
+                    <div class="info-box-content">
+                        <strong id="calculatedCommissionDisplay">R$ 0,00</strong>
+                        <br><small>Fórmula: (Faturamento - Custos) - Investimento × % Comissão</small>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="empCommission">Comissão Final</label>
+                        <input type="number" class="form-input" id="empCommission" step="0.01" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="empFixed">Salário Fixo</label>
+                        <input type="number" class="form-input" id="empFixed" step="0.01" value="0">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="empBonus">Bônus</label>
+                        <input type="number" class="form-input" id="empBonus" step="0.01" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="empPix">PIX</label>
+                        <input type="text" class="form-input" id="empPix" placeholder="E-mail, telefone ou chave">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="empCommissionDesc">Descrição da Comissão</label>
+                    <textarea class="form-textarea" id="empCommissionDesc" placeholder="Detalhes sobre o cálculo ou observações..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="empPaymentDate">Data de Pagamento</label>
+                        <input type="date" class="form-input" id="empPaymentDate">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="empStatus">Status</label>
+                        <select class="form-select" id="empStatus">
+                            <option value="pending">⏳ Pendente</option>
+                            <option value="scheduled">📅 Agendado</option>
+                            <option value="paid">✅ Pago</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Details Modal -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="detailsTitle" class="modal-title">Detalhes do Colaborador</h2>
+            </div>
+            <div id="detailsContent"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeDetailsModal()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div id="historyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">📊 Histórico Anual 2026</h2>
+            </div>
+            <div id="historyContent"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeHistoryModal()">Fechar</button>
+                <button type="button" class="btn btn-secondary" onclick="exportYearData()">📥 Exportar Ano Completo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Commission Rules Modal -->
+    <div id="rulesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">💰 Regras de Comissão</h2>
+            </div>
+
+            <div class="commission-detail">
+                <h3>🎯 Copy VSL (copy_vsl)</h3>
+                <div class="commission-formula">0.5% do faturamento do produto</div>
+            </div>
+
+            <div class="commission-detail">
+                <h3>📱 Tráfego Facebook (traffic_fb)</h3>
+                <div class="commission-formula">R$ 1.50 por lead + 2% do ROAS</div>
+            </div>
+
+            <div class="commission-detail">
+                <h3>🔍 Tráfego Google (custom)</h3>
+                <div class="commission-formula">R$ 2.00 por conversão + 1.5% do investimento</div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeRulesModal()">Fechar</button>
+                <button type="button" class="btn btn-primary" onclick="addNewRule()">➕ Nova Regra</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="editUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">✏️ Editar Acesso</h2>
+                <button class="modal-close" onclick="closeEditUserModal()" type="button">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="editUserForm" onsubmit="saveUserAccess(event)">
+                <input type="hidden" id="editUserPermissionId">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="editUserName">Nome Completo</label>
+                        <input type="text" id="editUserName" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="editUserEmail">E-mail</label>
+                        <input type="email" id="editUserEmail" class="form-input" disabled style="opacity: 0.6;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Nível de Acesso</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="editUserLevel" value="total">
+                            <span>🔵 Visão Total</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="editUserLevel" value="restrito">
+                            <span>🟠 Visão Restrita</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="editUserEmployee">Colaborador Vinculado</label>
+                    <select id="editUserEmployee" class="form-select">
+                        <option value="">Nenhum (acesso geral)</option>
+                    </select>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeEditUserModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Rule Edit Modal -->
+    <div id="ruleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="ruleModalTitle" class="modal-title">Nova Regra</h2>
+                <button class="modal-close" onclick="closeRuleModal()" type="button">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="ruleForm" onsubmit="saveRule(event)">
+                <input type="hidden" id="ruleEditId" value="">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="ruleIcon">Ícone (emoji)</label>
+                        <input type="text" class="form-input" id="ruleIcon" maxlength="4" placeholder="🎯">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="ruleCode">Código (ID interno)</label>
+                        <input type="text" class="form-input" id="ruleCode" required pattern="[a-z0-9_]+" placeholder="copy_vsl" title="Apenas letras minúsculas, números e underline">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="ruleName">Nome da Regra</label>
+                    <input type="text" class="form-input" id="ruleName" required placeholder="Copy VSL">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="ruleFormula">Fórmula / Descrição</label>
+                    <textarea class="form-textarea" id="ruleFormula" required rows="3" placeholder="Ex: 0.5% do faturamento do produto"></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeRuleModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Scripts -->
+    <script src="supabase-config.js?v=3.1"></script>
+    <script src="app-fixed.js?v=3.4"></script>
+    <script src="table-functions.js?v=3.1"></script>
+    <script src="modals.js?v=2.1"></script>
+
+    <!-- Melhorias do Sistema -->
+    <script src="mobile-view.js?v=1.0"></script>
+    <script src="sidebar.js?v=1.1"></script>
+    <script src="views.js?v=1.4"></script>
+    <script src="auth.js?v=1.6"></script>
+
+    <!-- Nota: migration-helper.js e supabase-fix.js não são mais necessários -->
+    <!-- Sistema unificado em app-fixed.js -->
+</body>
+</html>

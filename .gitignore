@@ -1,0 +1,13 @@
+# Backup local — não vai pro repositório
+backup-antes-sidebar/
+
+# Documento interno de status
+STATUS-PROJETO.md
+
+# Claude Code interno
+.claude/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

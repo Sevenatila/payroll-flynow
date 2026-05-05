@@ -1,0 +1,502 @@
+/* ===== REDESIGN DA TABELA - VERSÃO MODERNA ===== */
+
+/* ===== CONTAINER DA TABELA ===== */
+.table-container {
+    overflow: visible; /* Sem scroll próprio */
+    background: transparent;
+    border-radius: var(--radius-lg);
+    padding: 0;
+    width: 100%;
+}
+
+/* ===== TABELA PRINCIPAL ===== */
+.employees-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-family: var(--font-primary);
+    background: transparent;
+    table-layout: auto; /* Layout automático para ajustar conteúdo */
+}
+
+/* ===== HEADER DA TABELA ===== */
+.employees-table thead {
+    background: linear-gradient(135deg, #1e2532 0%, #252d3d 100%);
+    position: sticky;
+    top: 60px; /* Ajustado para ficar abaixo do header principal */
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.employees-table thead tr {
+    background: inherit;
+}
+
+.employees-table th {
+    padding: 1rem;
+    text-align: left;
+    font-family: var(--font-heading);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 2px solid var(--border-accent);
+    white-space: nowrap;
+    background: inherit;
+}
+
+.employees-table th:first-child {
+    border-radius: var(--radius-lg) 0 0 0;
+}
+
+.employees-table th:last-child {
+    border-radius: 0 var(--radius-lg) 0 0;
+}
+
+/* ===== BODY DA TABELA ===== */
+.employees-table tbody tr {
+    background: transparent;
+    transition: background-color 0.12s ease;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.employees-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.employees-table tbody tr:nth-child(even) {
+    background: transparent;
+}
+
+.employees-table td {
+    padding: 1rem;
+    vertical-align: middle;
+    font-size: 0.925rem;
+    color: var(--text-primary);
+}
+
+.employees-table td:first-child {
+    font-weight: 600;
+}
+
+/* ===== REDESIGN DOS BADGES - MAIOR E MAIS VISÍVEL ===== */
+.employee-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.employee-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.employee-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-family: var(--font-heading);
+}
+
+.employee-details {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.employee-role {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+/* ===== BADGES REDESENHADOS - MAIORES E MELHORES ===== */
+.badge-group {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-secondary);
+}
+
+/* Variações subtis por área — só cor do texto */
+.badge-copy       { color: #a78bfa; border-color: rgba(167, 139, 250, 0.25); background: rgba(167, 139, 250, 0.08); }
+.badge-traffic    { color: #60a5fa; border-color: rgba(96, 165, 250, 0.25);  background: rgba(96, 165, 250, 0.08); }
+.badge-management { color: #34d399; border-color: rgba(52, 211, 153, 0.25);  background: rgba(52, 211, 153, 0.08); }
+.badge-editor     { color: #fbbf24; border-color: rgba(251, 191, 36, 0.25);  background: rgba(251, 191, 36, 0.08); }
+.badge-cs         { color: #f87171; border-color: rgba(248, 113, 113, 0.25); background: rgba(248, 113, 113, 0.08); }
+
+/* BADGES DE STATUS — discretos, sem gradiente */
+.new-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(251, 191, 36, 0.1);
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.25);
+}
+
+.new-badge::before { content: '·'; font-size: 1rem; line-height: 0; }
+
+.test-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(251, 146, 60, 0.1);
+    color: #fb923c;
+    border: 1px solid rgba(251, 146, 60, 0.25);
+}
+
+.fixed-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(0, 212, 170, 0.08);
+    color: var(--accent-primary);
+    border: 1px solid rgba(0, 212, 170, 0.2);
+}
+
+/* ===== COLUNAS DE VALORES - MELHOR FORMATAÇÃO ===== */
+.money-cell {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.money-positive {
+    color: var(--success);
+    position: relative;
+}
+
+.money-positive:before {
+    content: '+';
+    margin-right: 2px;
+    opacity: 0.7;
+}
+
+.money-total {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-accent);
+    text-align: right;
+    padding: 0.5rem;
+    background: rgba(0, 212, 170, 0.1);
+    border-radius: var(--radius-sm);
+}
+
+/* ===== INPUTS MELHORADOS ===== */
+.table-input {
+    background: rgba(30, 37, 46, 0.9);
+    border: 1px solid rgba(45, 55, 72, 0.6);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    width: 100%;
+    max-width: 120px;
+    transition: all var(--transition-normal);
+}
+
+/* Inputs de data */
+.input-date, input[type="date"] {
+    background: rgba(30, 37, 46, 0.9) !important;
+    border: 1px solid rgba(45, 55, 72, 0.6) !important;
+    border-radius: var(--radius-md);
+    color: #e4e6eb !important;
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-primary);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.8);
+    cursor: pointer;
+    opacity: 0.8;
+}
+
+input[type="date"]:hover {
+    border-color: var(--accent-secondary) !important;
+    background: rgba(30, 37, 46, 1) !important;
+}
+
+/* Selects da tabela */
+.table-select, select {
+    background: rgba(30, 37, 46, 0.9) !important;
+    border: 1px solid rgba(45, 55, 72, 0.6) !important;
+    border-radius: var(--radius-md);
+    color: #e4e6eb !important;
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-primary);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+}
+
+.table-select:hover, select:hover {
+    border-color: var(--accent-secondary) !important;
+    background: rgba(30, 37, 46, 1) !important;
+}
+
+.table-select:focus, select:focus {
+    outline: none;
+    border-color: var(--text-accent) !important;
+    box-shadow: 0 0 0 2px rgba(0, 212, 170, 0.2);
+}
+
+.table-input:focus {
+    outline: none;
+    border-color: var(--text-accent);
+    box-shadow: 0 0 0 3px rgba(0, 212, 170, 0.2);
+    background: var(--bg-secondary);
+    transform: scale(1.02);
+}
+
+.table-input.currency {
+    text-align: right;
+    font-weight: 600;
+    max-width: 140px;
+}
+
+/* ===== STATUS PILLS — dot + texto, sem background pesado ===== */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.status-pill::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.status-pending  { color: var(--warning); }
+.status-pending::before  { background: var(--warning); }
+
+.status-paid     { color: var(--success); }
+.status-paid::before     { background: var(--success); }
+
+.status-scheduled { color: var(--info); }
+.status-scheduled::before { background: var(--info); }
+
+/* ===== BOTÕES DE AÇÃO REDESENHADOS ===== */
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.action-btn {
+    background: var(--bg-primary);
+    border: 2px solid var(--border-primary);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    padding: 0.5rem;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+}
+
+.action-btn:hover {
+    border-color: var(--text-accent);
+    color: var(--text-accent);
+    background: rgba(0, 212, 170, 0.1);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.action-btn.edit {
+    color: var(--info);
+    border-color: rgba(66, 153, 225, 0.5);
+}
+
+.action-btn.edit:hover {
+    background: rgba(66, 153, 225, 0.1);
+    border-color: var(--info);
+}
+
+.action-btn.delete {
+    color: var(--danger);
+    border-color: rgba(255, 107, 107, 0.5);
+}
+
+.action-btn.delete:hover {
+    background: rgba(255, 107, 107, 0.1);
+    border-color: var(--danger);
+}
+
+/* ===== PIX BUTTON ESPECIAL ===== */
+.pix-btn {
+    background: var(--gradient-success);
+    border: none;
+    border-radius: var(--radius-md);
+    color: white;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.pix-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 212, 170, 0.3);
+}
+
+.pix-btn:disabled {
+    background: var(--bg-card);
+    color: var(--text-muted);
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* ===== EFEITOS ESPECIAIS ===== */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.8;
+        transform: scale(1.05);
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200px 0;
+    }
+    100% {
+        background-position: calc(200px + 100%) 0;
+    }
+}
+
+/* ===== RESPONSIVO MELHORADO ===== */
+@media (max-width: 1200px) {
+    .employees-table th,
+    .employees-table td {
+        padding: 1rem 1.25rem;
+    }
+
+    .employee-name {
+        font-size: 1rem;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.3rem 0.6rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .table-container {
+        margin: 0 -1rem;
+        border-radius: 0;
+    }
+
+    .employees-table th,
+    .employees-table td {
+        padding: 0.75rem 1rem;
+    }
+
+    .employee-info {
+        gap: 0.5rem;
+    }
+
+    .badge-group {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .badge {
+        font-size: 0.7rem;
+        padding: 0.25rem 0.5rem;
+    }
+
+    /* Esconder colunas menos importantes */
+    .employees-table th:nth-child(2),
+    .employees-table td:nth-child(2),
+    .employees-table th:nth-child(3),
+    .employees-table td:nth-child(3) {
+        display: none;
+    }
+}
+
+/* ===== ANIMAÇÕES DE ENTRADA ===== */
+.employees-table tbody tr {
+    animation: slideInLeft 0.5s ease-out;
+    animation-fill-mode: both;
+}
+
+.employees-table tbody tr:nth-child(1) { animation-delay: 0.05s; }
+.employees-table tbody tr:nth-child(2) { animation-delay: 0.1s; }
+.employees-table tbody tr:nth-child(3) { animation-delay: 0.15s; }
+.employees-table tbody tr:nth-child(4) { animation-delay: 0.2s; }
+.employees-table tbody tr:nth-child(5) { animation-delay: 0.25s; }
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
